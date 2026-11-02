@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHART 店舗マップ</title>
+<title>CHART 店舗マップ v3</title>
 <style>
   :root{
     --ink:#070B14; --panel:#0D1524; --panel-2:#111C2E; --line:#1E2C46;
-    --text:#E9EEF8; --muted:#77879F; --gold:#FFC759; --teal:#43D9C4;
+    --text:#E9EEF8; --muted:#77879F;
+    --gold:#FFC759; --teal:#43D9C4; --violet:#AE9BFF;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -24,22 +25,23 @@
 
   header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
          padding-bottom:16px;border-bottom:1px solid var(--line)}
-  .brand{display:flex;align-items:baseline;gap:12px}
   .brand h1{margin:0;font-size:23px;font-weight:800;letter-spacing:.14em}
-  .brand span{font-size:12px;color:var(--muted);letter-spacing:.06em}
-  .tally{display:flex;align-items:flex-end;gap:22px}
+  .brand span{font-size:12px;color:var(--muted);letter-spacing:.06em;display:block;margin-top:5px}
+  .tally{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
   .tally .big{display:flex;align-items:baseline;gap:6px}
   .tally .big b{font-size:46px;font-weight:800;line-height:.85;letter-spacing:-.03em;color:var(--gold);
                 text-shadow:0 0 22px rgba(255,199,89,.45);font-variant-numeric:tabular-nums}
   .tally .big i{font-style:normal;font-size:13px;color:var(--muted)}
-  .split{display:flex;gap:14px;font-size:12.5px;color:var(--muted);padding-bottom:4px}
-  .split u{text-decoration:none;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
-  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
+  .legend{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);padding-bottom:3px}
+  .legend div{white-space:nowrap}
+  .legend u{text-decoration:none;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
   .dot.g{background:var(--gold);box-shadow:0 0 8px var(--gold)}
   .dot.t{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+  .dot.v{background:var(--violet);box-shadow:0 0 8px var(--violet)}
 
   .controls{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
-  .field{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1 1 170px;max-width:230px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1 1 180px;max-width:250px}
   .field label{font-size:11.5px;color:var(--muted);letter-spacing:.05em}
   select{
     appearance:none;-webkit-appearance:none;
@@ -62,13 +64,34 @@
   .viewtag b{color:var(--text);font-weight:700;font-size:14px;letter-spacing:.06em}
   .hint{margin:9px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.6}
 
-  .pref{fill:rgba(44,76,124,.14);stroke:rgba(12,20,34,.85);stroke-width:.9;stroke-linejoin:round}
+  /* 選択中の店舗カード */
+  .detail{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 17px}
+  .detail.empty{color:var(--muted);font-size:12.5px;line-height:1.7}
+  .detail .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:3px}
+  .detail .dh b{font-size:19px;font-weight:800;letter-spacing:.02em}
+  .detail .dh em{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:5px;
+                 padding:2px 7px;color:var(--muted)}
+  .detail .addr{font-size:13px;color:var(--text);line-height:1.6;margin:8px 0 0}
+  .detail h4{margin:15px 0 7px;font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.06em}
+  .detail ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .detail li{display:flex;align-items:baseline;gap:9px;font-size:13.5px;line-height:1.5}
+  .detail li .ln{color:var(--muted);font-size:11px}
+  .detail li .mn{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .detail li .mn.approx{font-weight:600;color:var(--muted)}
+  .detail .gmap{display:inline-block;margin-top:15px;font-size:13px;font-weight:700;color:#0A1120;
+                background:var(--gold);border-radius:9px;padding:10px 16px;text-decoration:none}
+  .detail .gmap:hover{filter:brightness(1.08)}
+  .detail .note{margin:11px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+
+  .land,.pref{fill:rgba(44,76,124,.14);stroke:rgba(12,20,34,.85);stroke-width:.9;stroke-linejoin:round}
   .pref.live{fill:rgba(255,199,89,.10);stroke:rgba(255,199,89,.30)}
   .coast{fill:none;stroke:#3A5D8F;stroke-width:1.2;stroke-linejoin:round}
   .rail{fill:none;stroke:rgba(255,199,89,.30);stroke-width:1.4}
   .river{fill:none;stroke:rgba(67,217,196,.24);stroke-width:1.6;stroke-linecap:round}
   .gridline{stroke:rgba(120,160,220,.055);stroke-width:1}
   .link{stroke:rgba(255,199,89,.16);stroke-width:1}
+  .stn{fill:rgba(233,238,248,.30)}
+  .stnlabel{font-size:9px;fill:rgba(119,135,159,.55);pointer-events:none}
 
   .node{cursor:pointer}
   .halo{filter:url(#glow)}
@@ -84,9 +107,9 @@
 
   @keyframes ignite{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
   @keyframes ping{0%{transform:scale(1);opacity:.55}75%,100%{transform:scale(3.4);opacity:0}}
-  .node{animation:ignite .5s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i) * 45ms);
+  .node{animation:ignite .5s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i) * 40ms);
         transform-box:fill-box;transform-origin:center}
-  .node .pulse{animation:ping 3.4s ease-out infinite;animation-delay:calc(var(--i) * 220ms);
+  .node .pulse{animation:ping 3.4s ease-out infinite;animation-delay:calc(var(--i) * 200ms);
         transform-box:fill-box;transform-origin:center}
   @media (prefers-reduced-motion:reduce){
     .node,.node .pulse{animation:none}
@@ -96,8 +119,8 @@
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
   .panel h2{margin:0;padding:14px 16px 12px;font-size:13.5px;font-weight:700;letter-spacing:.07em;
             border-bottom:1px solid var(--line)}
-  .list{max-height:540px;overflow-y:auto;overscroll-behavior:contain}
-  @media (max-width:880px){ .list{max-height:360px} }
+  .list{max-height:620px;overflow-y:auto;overscroll-behavior:contain}
+  @media (max-width:880px){ .list{max-height:380px} }
   .row{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:start;
        padding:11px 15px;border-bottom:1px solid rgba(30,44,70,.6);cursor:pointer;width:100%;
        background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;
@@ -105,10 +128,10 @@
   .row:hover,.row:focus-visible{background:var(--panel-2);outline:none}
   .row.on{background:var(--panel-2);box-shadow:inset 3px 0 0 var(--gold)}
   .row.on.fc{box-shadow:inset 3px 0 0 var(--teal)}
+  .row.on.pilates{box-shadow:inset 3px 0 0 var(--violet)}
   .row .pip{width:8px;height:8px;border-radius:50%;margin-top:6px}
   .row .nm{font-size:14.5px;font-weight:700;line-height:1.35;display:block}
-  .row .ad{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:3px;
-           word-break:break-all;display:block}
+  .row .ad{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:3px;display:block}
   .row .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);
             border-radius:5px;padding:2px 6px;white-space:nowrap;margin-top:3px}
 
@@ -122,25 +145,23 @@
   .bar u{text-decoration:none;font-size:14px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 
   .tip{position:absolute;pointer-events:none;z-index:5;background:rgba(8,16,29,.94);
-       border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:230px;opacity:0;
+       border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:235px;opacity:0;
        transform:translate(-50%,-118%);transition:opacity .12s;backdrop-filter:blur(6px)}
   .tip.show{opacity:1}
   .tip b{display:block;font-size:13.5px;margin-bottom:3px}
   .tip small{color:var(--muted);font-size:11px;line-height:1.5;display:block}
-  .tip em{font-style:normal;color:var(--gold);font-size:10.5px}
-  .tip em.fc{color:var(--teal)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <div class="brand"><h1>CHART 店舗マップ</h1><span>2026.09</span></div>
+    <div class="brand"><h1>CHART 店舗マップ</h1><span id="stamp"></span></div>
     <div class="tally">
       <div class="big"><b id="tCount">0</b><i>店舗</i></div>
-      <div class="split">
-        <div><span class="dot g"></span>直営 <u id="tOwn">0</u></div>
-        <div><span class="dot t"></span>FC <u id="tFc">0</u></div>
+      <div class="legend">
+        <div><span class="dot g"></span>パーソナル 直営 <u id="tOwn">0</u>　<span class="dot t"></span>FC <u id="tFc">0</u></div>
+        <div><span class="dot v"></span>ピラティス <u id="tPil">0</u></div>
       </div>
     </div>
   </header>
@@ -154,8 +175,10 @@
       <label for="selFilter">絞り込み</label>
       <select id="selFilter">
         <option value="all">すべて</option>
-        <option value="own">直営のみ</option>
-        <option value="fc">FCのみ</option>
+        <option value="personal">CHARTパーソナル</option>
+        <option value="own">　直営のみ</option>
+        <option value="fc">　FCのみ</option>
+        <option value="pilates">CHARTピラティス</option>
         <option value="A">エリアA</option>
         <option value="B">エリアB</option>
         <option value="C">エリアC</option>
@@ -171,6 +194,7 @@
         <div class="tip" id="tip"></div>
       </div>
       <p class="hint" id="hint"></p>
+      <div class="detail empty" id="detail"></div>
     </div>
     <aside class="panel">
       <h2 id="panelTitle">店舗一覧</h2>
@@ -181,32 +205,123 @@
 
 <script>
 /* ============================================================
-   店舗データ　ここを書き換えれば地図が変わります
+   店舗データ
+   brand: personal = CHARTパーソナル / pilates = CHARTピラティス
+   access: 公式サイト・プレスリリースに記載のある最寄り駅と徒歩分数
+           （記載がない店は下の駅データから直線距離で概算）
    ============================================================ */
-const STORES = [
-  {name:"表参道",    type:"own", area:"A", pref:"東京都", addr:"東京都港区南青山2-27-22 青山安田ビル",      lat:35.6702, lng:139.7175},
-  {name:"東長崎",    type:"own", area:"A", pref:"東京都", addr:"東京都豊島区南長崎5-29-12 ユートリー",       lat:35.7262, lng:139.6858},
-  {name:"旗の台",    type:"own", area:"A", pref:"東京都", addr:"東京都品川区旗の台4-4-2 グリーンキャピタル", lat:35.6040, lng:139.7015},
-  {name:"曳舟",      type:"own", area:"A", pref:"東京都", addr:"東京都墨田区東向島2-31-20 1階",             lat:35.7180, lng:139.8178},
-  {name:"京成小岩",  type:"own", area:"A", pref:"東京都", addr:"東京都江戸川区北小岩2-9-13 井上ビル1階",     lat:35.7478, lng:139.8873},
-  {name:"大山",      type:"own", area:"B", pref:"東京都", addr:"東京都板橋区大谷口上町36-2 ジョイビル",      lat:35.7443, lng:139.6938},
-  {name:"目白",      type:"own", area:"B", pref:"東京都", addr:"東京都豊島区目白4-19-20 C・MFⅡ",            lat:35.7233, lng:139.6985},
-  {name:"駒込",      type:"own", area:"B", pref:"東京都", addr:"東京都北区中里2-16-3 トナミビル",            lat:35.7368, lng:139.7490},
-  {name:"鷺ノ宮",    type:"own", area:"B", pref:"東京都", addr:"東京都中野区鷺宮3-35-2 鳥羽店舗 1階",        lat:35.7228, lng:139.6432},
-  {name:"千川ANNEX", type:"own", area:"C", pref:"東京都", addr:"東京都豊島区要町3-11-1 菊信第一ビル",        lat:35.7388, lng:139.6908},
-  {name:"西馬込",    type:"own", area:"C", pref:"東京都", addr:"東京都大田区南馬込5-38-1 1F",               lat:35.5858, lng:139.7105},
-  {name:"武蔵関",    type:"own", area:"C", pref:"東京都", addr:"東京都練馬区関町北1-23-18 1F",              lat:35.7292, lng:139.5850},
-  {name:"千川",      type:"own", area:"C", pref:"東京都", addr:"東京都豊島区要町3-28-13 モリセイ",           lat:35.7392, lng:139.6920},
-  {name:"西落合",    type:"own", area:"D", pref:"東京都", addr:"東京都新宿区西落合2-10-12 地下1階",          lat:35.7248, lng:139.6825},
-  {name:"成増",      type:"own", area:"D", pref:"東京都", addr:"東京都板橋区成増3-19-21 亀田ビル",           lat:35.7765, lng:139.6315},
-  {name:"平和台",    type:"own", area:"D", pref:"東京都", addr:"東京都練馬区北町7-10-9 Kフラット",           lat:35.7602, lng:139.6535},
-  {name:"牛込柳町",  type:"own", area:"D", pref:"東京都", addr:"東京都新宿区原町3-9-8 重田ビル 1階",         lat:35.6978, lng:139.7232},
-  {name:"桜台",      type:"own", area:"D", pref:"東京都", addr:"東京都練馬区桜台4-12-23 1階",               lat:35.7400, lng:139.6665},
-  {name:"中板橋",    type:"fc",  area:"",  pref:"東京都", addr:"東京都板橋区仲町37-6 星ビル 1F",  fc:"リードブリッジ", lat:35.7522, lng:139.7000},
-  {name:"亀有",      type:"fc",  area:"",  pref:"東京都", addr:"東京都葛飾区亀有3-11-14 山岸",     fc:"リードブリッジ", lat:35.7630, lng:139.8482},
-  {name:"東武練馬",  type:"fc",  area:"",  pref:"東京都", addr:"東京都練馬区北町2-29-12 HMW",      fc:"リードブリッジ", lat:35.7648, lng:139.6665},
-  {name:"富士店",    type:"fc",  area:"",  pref:"静岡県", addr:"静岡県富士市吉原4-8-11 1F",                             lat:35.1612, lng:138.6905}
+const STORES=[
+ {name:"表参道／外苑前",brand:"personal",type:"own",area:"A",pref:"東京都",addr:"東京都港区南青山2-27-22 青山安田ビル",lat:35.6702,lng:139.7175,
+  access:[{st:"外苑前",line:"東京メトロ銀座線",walk:"徒歩3分"},{st:"青山一丁目",line:"銀座・半蔵門・大江戸線",walk:"徒歩10分"}]},
+ {name:"東長崎",brand:"personal",type:"own",area:"A",pref:"東京都",addr:"東京都豊島区南長崎5-29-12 ユートリー",lat:35.7262,lng:139.6858,
+  access:[{st:"東長崎",line:"西武池袋線",walk:"徒歩2分"}]},
+ {name:"旗の台／荏原町",brand:"personal",type:"own",area:"A",pref:"東京都",addr:"東京都品川区旗の台4-4-2 グリーンキャピタル",lat:35.6040,lng:139.7015,
+  access:[{st:"旗の台",line:"東急池上線・大井町線",walk:"徒歩5分"}]},
+ {name:"曳舟・東向島",brand:"personal",type:"own",area:"A",pref:"東京都",addr:"東京都墨田区東向島2-31-20 1階",lat:35.7180,lng:139.8178,
+  access:[{st:"曳舟",line:"東武スカイツリーライン",walk:"徒歩2分"}]},
+ {name:"小岩・京成小岩",brand:"personal",type:"own",area:"A",pref:"東京都",addr:"東京都江戸川区北小岩2-9-13 井上ビル1階",lat:35.7478,lng:139.8873,
+  access:[{st:"京成小岩",line:"京成本線（南口）",walk:"徒歩1分"},{st:"新柴又",line:"北総鉄道北総線（南口）",walk:"徒歩12分"}]},
+ {name:"大山千川",brand:"personal",type:"own",area:"B",pref:"東京都",addr:"東京都板橋区大谷口上町36-2 ジョイビル",lat:35.7443,lng:139.6938,
+  access:[{st:"大山",line:"東武東上線",walk:"徒歩10分"}]},
+ {name:"目白",brand:"personal",type:"own",area:"B",pref:"東京都",addr:"東京都豊島区目白4-19-20 C・MFⅡ",lat:35.7233,lng:139.6985,
+  access:[{st:"目白",line:"JR山手線",walk:"徒歩9分"},{st:"池袋",line:"JR山手線ほか（西口）",walk:"徒歩12分"}]},
+ {name:"駒込",brand:"personal",type:"own",area:"B",pref:"東京都",addr:"東京都北区中里2-16-3 トナミビル",lat:35.7368,lng:139.7490,
+  access:[{st:"駒込",line:"JR山手線・東京メトロ南北線（出口4）",walk:"徒歩約3分"}]},
+ {name:"鷺ノ宮",brand:"personal",type:"own",area:"B",pref:"東京都",addr:"東京都中野区鷺宮3-35-2 鳥羽店舗1階",lat:35.7228,lng:139.6432,
+  access:[{st:"鷺ノ宮",line:"西武新宿線（北口）",walk:"徒歩約4分"}]},
+ {name:"千川ANNEX",brand:"personal",type:"own",area:"C",pref:"東京都",addr:"東京都豊島区要町3-11-1 菊信第一ビル",lat:35.7388,lng:139.6908,
+  access:[{st:"千川",line:"東京メトロ有楽町線・副都心線",walk:"徒歩0分"}]},
+ {name:"西馬込",brand:"personal",type:"own",area:"C",pref:"東京都",addr:"東京都大田区南馬込5-38-1 1F",lat:35.5858,lng:139.7105,
+  access:[{st:"西馬込",line:"都営浅草線",walk:"徒歩30秒"}]},
+ {name:"武蔵関",brand:"personal",type:"own",area:"C",pref:"東京都",addr:"東京都練馬区関町北1-23-18 1F",lat:35.7292,lng:139.5850,
+  access:[{st:"武蔵関",line:"西武新宿線（南口）",walk:"徒歩約1分"}]},
+ {name:"千川",brand:"personal",type:"own",area:"C",pref:"東京都",addr:"東京都豊島区要町3-28-13 モリセイ",lat:35.7392,lng:139.6920,
+  access:[{st:"千川",line:"東京メトロ有楽町線・副都心線",walk:"徒歩1分"}]},
+ {name:"落合南長崎／新井薬師前",brand:"personal",type:"own",area:"D",pref:"東京都",addr:"東京都新宿区西落合2-10-12 地下1階",lat:35.7228,lng:139.6788,
+  access:[{st:"落合南長崎",line:"都営大江戸線",walk:"徒歩9分"}]},
+ {name:"成増",brand:"personal",type:"own",area:"D",pref:"東京都",addr:"東京都板橋区成増3-19-21 亀田ビル",lat:35.7765,lng:139.6315,
+  access:[{st:"成増",line:"東武東上線",walk:"徒歩2分"}]},
+ {name:"平和台",brand:"personal",type:"own",area:"D",pref:"東京都",addr:"東京都練馬区北町7-10-9 Kフラット",lat:35.7602,lng:139.6535,
+  access:[{st:"平和台",line:"東京メトロ有楽町線・副都心線",walk:"徒歩6分"}]},
+ {name:"牛込柳町／若松河田",brand:"personal",type:"own",area:"D",pref:"東京都",addr:"東京都新宿区原町3-9-8 重田ビル1階",lat:35.6978,lng:139.7232,
+  access:[{st:"牛込柳町",line:"都営大江戸線",walk:"徒歩3分"},{st:"若松河田",line:"都営大江戸線",walk:"徒歩4分"}]},
+ {name:"桜台",brand:"personal",type:"own",area:"D",pref:"東京都",addr:"東京都練馬区桜台4-12-23 1階",lat:35.7400,lng:139.6665,
+  access:[{st:"桜台",line:"西武池袋線",walk:"徒歩2分"}]},
+
+ {name:"中板橋",brand:"personal",type:"fc",area:"",pref:"東京都",addr:"東京都板橋区仲町37-6 星ビル1F",fc:"リードブリッジ",lat:35.7522,lng:139.7000,
+  access:[{st:"中板橋",line:"東武東上線",walk:"徒歩2分"}]},
+ {name:"亀有",brand:"personal",type:"fc",area:"",pref:"東京都",addr:"東京都葛飾区亀有3-11-14 山岸ビル1階",fc:"リードブリッジ",lat:35.7630,lng:139.8482,
+  access:[{st:"亀有",line:"JR常磐線",walk:"徒歩3分"}]},
+ {name:"東武練馬",brand:"personal",type:"fc",area:"",pref:"東京都",addr:"東京都練馬区北町2-29-12 HMW",fc:"リードブリッジ",lat:35.7648,lng:139.6665,
+  access:[{st:"東武練馬",line:"東武東上線",walk:"徒歩3分"}]},
+ {name:"江戸川橋",brand:"personal",type:"fc",area:"",pref:"東京都",addr:"東京都新宿区水道町4-19 ディアコート江戸川橋1F",fc:"リードブリッジ",lat:35.7082,lng:139.7310,
+  note:"2026年10月2日オープン",access:[{st:"江戸川橋",line:"東京メトロ有楽町線",walk:"徒歩3分"}]},
+ {name:"富士",brand:"personal",type:"fc",area:"",pref:"静岡県",addr:"静岡県富士市吉原4-8-11 1F",lat:35.1583,lng:138.6948,
+  note:"無料駐車場2台あり",access:[{st:"吉原本町",line:"岳南電車",walk:"徒歩10分"}]},
+
+ {name:"CHART Pilates 高井戸",brand:"pilates",type:"own",area:"",pref:"東京都",addr:"東京都杉並区高井戸東3-7-1",lat:35.6852,lng:139.6142,
+  note:"2026年10月25日オープン／女性専用パーソナルピラティス",
+  access:[{st:"高井戸",line:"京王井の頭線",walk:"徒歩1分"}]}
 ];
+
+/* 駅データ [駅名, 路線, 緯度, 経度] */
+const ST=[
+["外苑前","東京メトロ銀座線",35.6706,139.7178],["表参道","銀座・千代田・半蔵門線",35.6652,139.7124],
+["青山一丁目","銀座・半蔵門・大江戸線",35.6727,139.7240],["乃木坂","東京メトロ千代田線",35.6665,139.7262],
+["東長崎","西武池袋線",35.7279,139.6893],["落合南長崎","都営大江戸線",35.7245,139.6845],
+["椎名町","西武池袋線",35.7261,139.6962],["新江古田","都営大江戸線",35.7325,139.6760],
+["中井","西武新宿線・都営大江戸線",35.7198,139.6893],["下落合","西武新宿線",35.7215,139.7018],
+["目白","JR山手線",35.7212,139.7065],["旗の台","東急大井町線・池上線",35.6032,139.7009],
+["荏原町","東急大井町線",35.6008,139.7055],["長原","東急池上線",35.6060,139.6898],
+["曳舟","東武スカイツリーライン",35.7167,139.8175],["京成曳舟","京成押上線",35.7169,139.8194],
+["東向島","東武スカイツリーライン",35.7212,139.8186],["押上","半蔵門線・都営浅草線ほか",35.7101,139.8135],
+["京成小岩","京成本線",35.7477,139.8877],["江戸川","京成本線",35.7520,139.8963],
+["小岩","JR総武線",35.7327,139.8818],["大山","東武東上線",35.7480,139.6975],
+["千川","東京メトロ有楽町線・副都心線",35.7398,139.6928],["要町","東京メトロ有楽町線・副都心線",35.7375,139.6999],
+["小竹向原","有楽町・副都心・西武有楽町線",35.7432,139.6826],["中板橋","東武東上線",35.7530,139.7005],
+["ときわ台","東武東上線",35.7583,139.6918],["駒込","JR山手線・東京メトロ南北線",35.7365,139.7470],
+["田端","JR山手線・京浜東北線",35.7380,139.7607],["巣鴨","JR山手線・都営三田線",35.7334,139.7392],
+["鷺ノ宮","西武新宿線",35.7222,139.6438],["都立家政","西武新宿線",35.7216,139.6503],
+["下井草","西武新宿線",35.7199,139.6338],["西馬込","都営浅草線",35.5860,139.7115],
+["馬込","都営浅草線",35.5937,139.7118],["武蔵関","西武新宿線",35.7295,139.5843],
+["東伏見","西武新宿線",35.7289,139.5760],["上石神井","西武新宿線",35.7276,139.5953],
+["成増","東武東上線",35.7768,139.6320],["地下鉄成増","東京メトロ有楽町線・副都心線",35.7757,139.6327],
+["下赤塚","東武東上線",35.7754,139.6393],["地下鉄赤塚","東京メトロ有楽町線・副都心線",35.7743,139.6400],
+["平和台","東京メトロ有楽町線・副都心線",35.7605,139.6543],["氷川台","東京メトロ有楽町線・副都心線",35.7533,139.6617],
+["東武練馬","東武東上線",35.7663,139.6640],["牛込柳町","都営大江戸線",35.6975,139.7245],
+["若松河田","都営大江戸線",35.6996,139.7193],["曙橋","都営新宿線",35.6930,139.7245],
+["神楽坂","東京メトロ東西線",35.7035,139.7345],["江戸川橋","東京メトロ有楽町線",35.7072,139.7334],
+["早稲田","東京メトロ東西線",35.7055,139.7205],["桜台","西武池袋線",35.7385,139.6675],
+["新桜台","西武有楽町線",35.7397,139.6712],["江古田","西武池袋線",35.7378,139.6742],
+["練馬","西武池袋線・都営大江戸線",35.7378,139.6542],["亀有","JR常磐線",35.7637,139.8491],
+["青砥","京成本線・押上線",35.7467,139.8521],["金町","JR常磐線",35.7679,139.8706],
+["吉原本町","岳南電車",35.1620,138.6902],["吉原","JR東海道本線",35.1372,138.6836],
+["高井戸","京王井の頭線",35.6845,139.6133],["富士見ヶ丘","京王井の頭線",35.6845,139.6025],
+["浜田山","京王井の頭線",35.6835,139.6287],["池袋","JR山手線ほか",35.7295,139.7109],
+["新柴又","北総鉄道北総線",35.7557,139.8905],["新井薬師前","西武新宿線",35.7147,139.6672]
+];
+
+const COLOR={own:"var(--gold)",fc:"var(--teal)",pilates:"var(--violet)"};
+const kindOf=s=>s.brand==="pilates"?"pilates":s.type;
+const labelOf=s=>s.brand==="pilates"?"CHARTピラティス"
+  :(s.type==="fc"?("CHARTパーソナル／FC"+(s.fc?"・"+s.fc:"")):"CHARTパーソナル／直営"+(s.area?"・エリア"+s.area:""));
+
+function metersBetween(aLat,aLng,bLat,bLng){
+  const x=(aLng-bLng)*Math.cos((aLat+bLat)/2*Math.PI/180)*111320;
+  const y=(aLat-bLat)*110574;
+  return Math.hypot(x,y);
+}
+/* 公式サイト記載の駅を先に、足りない分だけ直線距離で補って最大3駅 */
+function stationsFor(s){
+  const out=(s.access||[]).map(a=>({st:a.st,line:a.line,walk:a.walk,approx:false}));
+  const used=out.map(o=>o.st);
+  ST.map(t=>({st:t[0],line:t[1],d:metersBetween(s.lat,s.lng,t[2],t[3])}))
+    .filter(t=>used.indexOf(t.st)<0 && t.d<1300)
+    .sort((a,b)=>a.d-b.d)
+    .slice(0,3-out.length)
+    .forEach(t=>out.push({st:t.st,line:t.line,walk:"徒歩約"+Math.max(1,Math.round(t.d*1.25/80))+"分",approx:true}));
+  return out;
+}
 
 /* ============================================================
    都道府県の輪郭 [緯度, 経度]
@@ -260,20 +375,16 @@ const PREF={
 鹿児島県:[[31.35,131.15],[31.38,131.34],[31.28,130.90],[31.10,130.75],[30.99,130.66],[31.15,130.60],[31.30,130.60],[31.45,130.55],[31.60,130.58],[31.50,130.40],[31.35,130.30],[31.25,130.30],[31.35,130.15],[31.55,130.15],[31.70,130.20],[31.85,130.35],[31.95,130.55],[31.95,130.75],[31.85,130.95],[31.75,130.90],[31.60,130.95],[31.45,131.00]],
 沖縄県:[[26.70,128.32],[26.52,128.08],[26.36,127.86],[26.22,127.72],[26.09,127.67],[26.14,127.80],[26.32,127.96],[26.50,128.10],[26.63,128.28]]
 };
-/* 島（都道府県には含めず、地図の形として描くもの） */
 const ISLES={
   淡路島:[[34.58,134.75],[34.45,134.90],[34.30,134.85],[34.22,134.72],[34.30,134.60],[34.45,134.60],[34.55,134.65]],
   佐渡:[[38.32,138.52],[38.05,138.25],[37.82,138.28],[37.85,138.50],[38.10,138.55]]
 };
-
-/* 東京23区の中心（地図の目印ラベル用） */
 const WARDS={千代田区:[35.694,139.754],中央区:[35.671,139.772],港区:[35.658,139.751],新宿区:[35.694,139.703],
 文京区:[35.708,139.752],台東区:[35.712,139.780],墨田区:[35.710,139.801],江東区:[35.673,139.817],
 品川区:[35.609,139.730],目黒区:[35.641,139.698],大田区:[35.561,139.716],世田谷区:[35.646,139.653],
 渋谷区:[35.664,139.698],中野区:[35.707,139.664],杉並区:[35.700,139.636],豊島区:[35.726,139.716],
 北区:[35.753,139.734],荒川区:[35.736,139.783],板橋区:[35.751,139.709],練馬区:[35.736,139.652],
 足立区:[35.775,139.804],葛飾区:[35.743,139.847],江戸川区:[35.707,139.868]};
-
 const YAMANOTE=[[35.681,139.767],[35.675,139.763],[35.666,139.758],[35.628,139.739],[35.620,139.728],[35.626,139.723],[35.634,139.716],[35.647,139.710],[35.658,139.701],[35.670,139.702],[35.683,139.702],[35.690,139.700],[35.701,139.700],[35.712,139.703],[35.721,139.706],[35.729,139.711],[35.731,139.728],[35.733,139.739],[35.736,139.747],[35.738,139.761],[35.732,139.767],[35.728,139.771],[35.721,139.778],[35.714,139.777],[35.707,139.774],[35.698,139.773],[35.692,139.771]];
 const ARAKAWA=[[35.784,139.723],[35.770,139.752],[35.755,139.790],[35.732,139.820],[35.700,139.850],[35.670,139.860],[35.645,139.862]];
 const FUJI=[35.3606,138.7274];
@@ -305,15 +416,9 @@ function boundsFor(key){
   if(PREF[key]){
     let s=90,w=180,n=-90,e=-180;
     PREF[key].forEach(p=>{s=Math.min(s,p[0]);n=Math.max(n,p[0]);w=Math.min(w,p[1]);e=Math.max(e,p[1]);});
-    const py=(n-s)*.08, px=(e-w)*.08;
-    return [s-py,w-px,n+py,e+px];
+    return [s-(n-s)*.08,w-(e-w)*.08,n+(n-s)*.08,e+(e-w)*.08];
   }
-  const list=STORES.filter(o=>o.pref===key);
-  if(!list.length) return [34.9,138.1,35.6,139.2];
-  let s=90,w=180,n=-90,e=-180;
-  list.forEach(o=>{s=Math.min(s,o.lat);n=Math.max(n,o.lat);w=Math.min(w,o.lng);e=Math.max(e,o.lng);});
-  const py=Math.max((n-s)*.6,.22), px=Math.max((e-w)*.6,.26);
-  return [s-py,w-px,n+py,e+px];
+  return [34.9,138.1,35.6,139.2];
 }
 
 function relax(nodes,min){
@@ -333,7 +438,12 @@ function relax(nodes,min){
 }
 function filtered(){
   const f=selFilter.value;
-  return STORES.filter(s=> f==="all" ? true : (f==="own"||f==="fc") ? s.type===f : s.area===f);
+  if(f==="all") return STORES.slice();
+  if(f==="personal") return STORES.filter(s=>s.brand==="personal");
+  if(f==="pilates")  return STORES.filter(s=>s.brand==="pilates");
+  if(f==="own")      return STORES.filter(s=>s.brand==="personal"&&s.type==="own");
+  if(f==="fc")       return STORES.filter(s=>s.brand==="personal"&&s.type==="fc");
+  return STORES.filter(s=>s.area===f);
 }
 
 function defs(svg){
@@ -372,12 +482,10 @@ function render(){
 
   if(isJp){
     const g=el("g");
-    Object.keys(PREF).forEach(p=>{
-      g.appendChild(el("path",{d:path(PREF[p],P,true),class:"pref"+(live[p]?" live":"")}));
-    });
+    Object.keys(PREF).forEach(p=>g.appendChild(el("path",{d:path(PREF[p],P,true),class:"pref"+(live[p]?" live":"")})));
     Object.keys(ISLES).forEach(k=>g.appendChild(el("path",{d:path(ISLES[k],P,true),class:"pref"})));
     svg.appendChild(g);
-    $("hint").textContent="光っている点をタップすると、その都道府県の地図に切り替わります。都道府県の形はおおまかな輪郭です。";
+    $("hint").textContent="光っている点をタップすると、その都道府県の地図に切り替わります。";
     drawPrefNodes(svg,P); buildPrefPanel();
   }else{
     if(PREF[key]){
@@ -396,18 +504,35 @@ function render(){
       svg.appendChild(wg);
       const y=P(35.700,139.700);
       svg.appendChild(Object.assign(el("text",{class:"plabel",x:y[0]-4,y:y[1]+30}),{textContent:"山手線"}));
-      $("hint").textContent="薄い文字は区名、金色の輪は山手線、青緑の線は荒川です。細い線で結ばれた店どうしは約2.5km以内で、行き来しやすい組み合わせです。";
+      $("hint").textContent="薄い文字は区名、金色の輪は山手線、青緑の線は荒川。小さな白い点は店舗の最寄り駅です。";
     }else if(key==="静岡県"){
       const f=P(FUJI[0],FUJI[1]);
       svg.appendChild(el("path",{d:"M"+f[0]+" "+(f[1]-24)+"L"+(f[0]+27)+" "+(f[1]+14)+"L"+(f[0]-27)+" "+(f[1]+14)+"Z",class:"coast"}));
       svg.appendChild(Object.assign(el("text",{class:"plabel",x:f[0],y:f[1]+30,"text-anchor":"middle"}),{textContent:"富士山"}));
-      $("hint").textContent="静岡県の輪郭と富士山の位置を重ねています。";
+      $("hint").textContent="小さな白い点は店舗の最寄り駅です。";
     }else{
-      $("hint").textContent="細い線で結ばれた店どうしは約2.5km以内で、行き来しやすい組み合わせです。";
+      $("hint").textContent="小さな白い点は店舗の最寄り駅です。";
     }
-    drawStoreNodes(svg,P,key); buildStorePanel(key);
+    drawStations(svg,P,key);
+    drawStoreNodes(svg,P,key);
+    buildStorePanel(key);
   }
   box.appendChild(svg);
+}
+
+/* 店舗の最寄り駅だけを小さな点で表示 */
+function drawStations(svg,P,pref){
+  const list=filtered().filter(s=>s.pref===pref);
+  const keep={};
+  list.forEach(s=>stationsFor(s).forEach(a=>{keep[a.st]=true}));
+  const g=el("g");
+  ST.forEach(t=>{
+    if(!keep[t[0]]) return;
+    const c=P(t[2],t[3]);
+    g.appendChild(el("circle",{cx:c[0],cy:c[1],r:2.2,class:"stn"}));
+    g.appendChild(Object.assign(el("text",{class:"stnlabel",x:c[0],y:c[1]-5,"text-anchor":"middle"}),{textContent:t[0]}));
+  });
+  svg.appendChild(g);
 }
 
 function drawPrefNodes(svg,P){
@@ -419,7 +544,7 @@ function drawPrefNodes(svg,P){
     const lat=arr.reduce((a,s)=>a+s.lat,0)/arr.length, lng=arr.reduce((a,s)=>a+s.lng,0)/arr.length;
     const c0=P(lat,lng), x=c0[0], y=c0[1];
     const r=9+Math.sqrt(arr.length)*3.6;
-    const c=arr.every(s=>s.type==="fc")?"var(--teal)":"var(--gold)";
+    const c=arr.every(s=>kindOf(s)==="pilates")?COLOR.pilates:(arr.every(s=>kindOf(s)==="fc")?COLOR.fc:COLOR.own);
     const n=el("g",{class:"node",style:"--i:"+i,tabindex:"0",role:"button",
       "aria-label":pref+" "+arr.length+"店舗",transform:"translate("+x+","+y+")"});
     n.appendChild(el("circle",{class:"pulse",cx:0,cy:0,r:r,stroke:c}));
@@ -427,7 +552,7 @@ function drawPrefNodes(svg,P){
     n.appendChild(el("circle",{cx:0,cy:0,r:r*.62,fill:c,opacity:.95}));
     n.appendChild(Object.assign(el("text",{class:"pcount",x:0,y:5,"text-anchor":"middle"}),{textContent:arr.length}));
     n.appendChild(Object.assign(el("text",{class:"plabel",x:0,y:r+16,"text-anchor":"middle"}),{textContent:pref}));
-    const go=()=>{selView.value=pref;selected=null;render();};
+    const go=()=>{selView.value=pref;selected=null;render();paintDetail();};
     n.addEventListener("click",go);
     n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
     n.addEventListener("pointerenter",()=>showTip(x,y,"<b>"+pref+"</b><small>"+arr.length+"店舗　タップで拡大</small>"));
@@ -445,14 +570,14 @@ function drawStoreNodes(svg,P,pref){
   const lg=el("g");
   for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
     const a=nodes[i],b=nodes[j];
-    const km=Math.hypot((a.s.lat-b.s.lat)*111,(a.s.lng-b.s.lng)*91);
-    if(km<2.5) lg.appendChild(el("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:"link"}));
+    if(metersBetween(a.s.lat,a.s.lng,b.s.lat,b.s.lng)<2500)
+      lg.appendChild(el("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:"link"}));
   }
   svg.appendChild(lg);
 
   const g=el("g");
   nodes.forEach((nd,i)=>{
-    const c=nd.s.type==="fc"?"var(--teal)":"var(--gold)";
+    const c=COLOR[kindOf(nd.s)];
     const n=el("g",{class:"node",style:"--i:"+i,tabindex:"0",role:"button",
       "aria-label":nd.s.name+" "+nd.s.addr,"data-name":nd.s.name,transform:"translate("+nd.x+","+nd.y+")"});
     n.appendChild(el("circle",{class:"pulse",cx:0,cy:0,r:7,stroke:c}));
@@ -462,9 +587,11 @@ function drawStoreNodes(svg,P,pref){
       opacity:selected===nd.s.name?1:0}),{textContent:nd.s.name}));
     n.addEventListener("click",()=>select(nd.s.name));
     n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(nd.s.name);}});
-    n.addEventListener("pointerenter",()=>showTip(nd.x,nd.y,
-      "<b>"+nd.s.name+"</b><small>"+nd.s.addr+"</small><em class=\""+nd.s.type+"\">"+
-      (nd.s.type==="fc" ? ("FC"+(nd.s.fc?"／"+nd.s.fc:"")) : ("直営"+(nd.s.area?"／エリア"+nd.s.area:"")))+"</em>"));
+    n.addEventListener("pointerenter",()=>{
+      const a=stationsFor(nd.s)[0];
+      showTip(nd.x,nd.y,"<b>"+nd.s.name+"</b><small>"+labelOf(nd.s)+
+        (a?"<br>"+a.st+"駅 "+a.walk:"")+"</small>");
+    });
     n.addEventListener("pointerleave",hideTip);
     g.appendChild(n);
   });
@@ -484,7 +611,7 @@ const hideTip=()=>tip.classList.remove("show");
 
 function select(name){
   selected = selected===name ? null : name;
-  paintSelection();
+  paintSelection(); paintDetail();
   const row=document.querySelector('.row[data-name="'+CSS.escape(name)+'"]');
   if(row&&selected) row.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
@@ -494,6 +621,30 @@ function paintSelection(){
   document.querySelectorAll("[data-label]").forEach(t=>t.setAttribute("opacity",t.dataset.label===selected?1:0));
 }
 
+/* 選択中の店舗カード */
+function paintDetail(){
+  const d=$("detail");
+  const s=STORES.filter(x=>x.name===selected)[0];
+  if(!s){
+    d.className="detail empty";
+    d.textContent="地図のピン、または右の一覧をタップすると、その店舗の住所・最寄り駅・徒歩分数が出ます。";
+    return;
+  }
+  d.className="detail";
+  const sts=stationsFor(s);
+  const anyApprox=sts.some(a=>a.approx);
+  const q=encodeURIComponent(s.addr);
+  d.innerHTML=
+    '<div class="dh"><b>'+s.name+'</b><em>'+labelOf(s)+'</em></div>'+
+    (s.note?'<p class="note" style="margin-top:6px">'+s.note+'</p>':'')+
+    '<p class="addr">'+s.addr+'</p>'+
+    '<h4>最寄り駅</h4><ul>'+sts.map(a=>
+      '<li><span>'+a.st+'駅<span class="ln">　'+a.line+'</span></span>'+
+      '<span class="mn'+(a.approx?' approx':'')+'">'+a.walk+'</span></li>').join('')+'</ul>'+
+    '<a class="gmap" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Googleマップで開く</a>'+
+    (anyApprox?'<p class="note">「約」が付いた駅は直線距離からの概算です。付いていないものは公式サイト・プレスリリースの記載どおりです。</p>':'');
+}
+
 function buildPrefPanel(){
   const by={};
   filtered().forEach(s=>{(by[s.pref]=by[s.pref]||[]).push(s)});
@@ -501,10 +652,9 @@ function buildPrefPanel(){
   $("panelTitle").textContent="都道府県別の店舗数";
   const wrap=document.createElement("div");wrap.className="bars";
   Object.keys(by).sort((a,b)=>by[b].length-by[a].length).forEach(pref=>{
-    const arr=by[pref];
     const b=document.createElement("button");b.className="bar";
-    b.innerHTML="<span>"+pref+"</span><div class=\"track\"><i style=\"width:"+(arr.length/max*100)+"%\"></i></div><u>"+arr.length+"</u>";
-    b.addEventListener("click",()=>{selView.value=pref;selected=null;render();});
+    b.innerHTML="<span>"+pref+"</span><div class=\"track\"><i style=\"width:"+(by[pref].length/max*100)+"%\"></i></div><u>"+by[pref].length+"</u>";
+    b.addEventListener("click",()=>{selView.value=pref;selected=null;render();paintDetail();});
     wrap.appendChild(b);
   });
   const body=$("panelBody");body.innerHTML="";body.appendChild(wrap);
@@ -517,12 +667,13 @@ function buildStorePanel(pref){
   const lb=document.createElement("div");lb.className="list";
   if(!list.length) lb.innerHTML='<p style="padding:20px 16px;color:var(--muted);font-size:13px;margin:0">この条件に合う店舗はありません。絞り込みを「すべて」に戻してください。</p>';
   list.forEach(s=>{
-    const col=s.type==="fc"?"var(--teal)":"var(--gold)";
+    const k=kindOf(s), col=COLOR[k], a=stationsFor(s)[0];
     const b=document.createElement("button");
-    b.className="row"+(s.type==="fc"?" fc":"");b.dataset.name=s.name;
+    b.className="row "+k; b.dataset.name=s.name;
     b.innerHTML="<span class=\"pip\" style=\"background:"+col+";box-shadow:0 0 9px "+col+"\"></span>"+
-      "<span><span class=\"nm\">"+s.name+"</span><span class=\"ad\">"+s.addr+"</span></span>"+
-      "<span class=\"tag\">"+(s.type==="fc"?"FC":(s.area||"直営"))+"</span>";
+      "<span><span class=\"nm\">"+s.name+"</span><span class=\"ad\">"+
+      (a? a.st+"駅 "+a.walk : s.addr)+"</span></span>"+
+      "<span class=\"tag\">"+(k==="pilates"?"ピラティス":(k==="fc"?"FC":(s.area||"直営")))+"</span>";
     b.addEventListener("click",()=>select(s.name));
     lb.appendChild(b);
   });
@@ -530,17 +681,20 @@ function buildStorePanel(pref){
 }
 
 function init(){
+  const per=STORES.filter(s=>s.brand==="personal");
   $("tCount").textContent=STORES.length;
-  $("tOwn").textContent=STORES.filter(s=>s.type==="own").length;
-  $("tFc").textContent=STORES.filter(s=>s.type==="fc").length;
+  $("tOwn").textContent=per.filter(s=>s.type==="own").length;
+  $("tFc").textContent=per.filter(s=>s.type==="fc").length;
+  $("tPil").textContent=STORES.filter(s=>s.brand==="pilates").length;
+  $("stamp").textContent="パーソナル "+per.length+"店舗　／　ピラティス "+STORES.filter(s=>s.brand==="pilates").length+"店舗";
   const prefs=[];
   STORES.forEach(s=>{if(prefs.indexOf(s.pref)<0)prefs.push(s.pref)});
   prefs.sort();
   selView.innerHTML='<option value="jp">全国</option>'+prefs.map(p=>'<option value="'+p+'">'+p+'</option>').join("");
-  render();
+  render(); paintDetail();
 }
-selView.addEventListener("change",()=>{selected=null;render();});
-selFilter.addEventListener("change",()=>{selected=null;render();});
+selView.addEventListener("change",()=>{selected=null;render();paintDetail();});
+selFilter.addEventListener("change",()=>{selected=null;render();paintDetail();});
 window.addEventListener("resize",hideTip);
 init();
 </script>
