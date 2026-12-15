@@ -188,7 +188,7 @@
     <div class="track" id="track" tabindex="0"></div>
     <div class="pager">
       <button type="button" class="nav-btn" id="prev" aria-label="前の店舗"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <p class="counter"><b id="cur">1</b> / <span id="total">22</span></p>
+      <p class="counter"><b id="cur">1</b> / <span id="total">24</span></p>
       <button type="button" class="nav-btn" id="next" aria-label="次の店舗"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="hint">左右にスワイプして店舗を切り替えられます</p>
@@ -223,10 +223,12 @@
      ============================================================ */
   const STORES = [
     { name: "牛込柳町/若松河田店",   yomi: "うしごめやなぎちょう",   en: "Ushigome",         area: "新宿区",       station: "都営大江戸線 牛込柳町駅",       addr: "新宿区原町3-9-8 重田ビル1階",                      pid: "ChIJDa3jgQGNGGARBRFbdLDHpNY", kw: "わかまつかわだ 若松河田駅 原町 しんじゅく ushigomeyanagicho wakamatsukawada" },
+    { name: "江戸川橋店",           yomi: "えどがわばし",           en: "Edogawabashi",     area: "新宿区",       station: "有楽町線 江戸川橋駅",           addr: "新宿区水道町4-19 ディアコート江戸川橋1F",            pid: "ChIJr84LbCWNGGARMsHHa1uKMXk", kw: "水道町 すいどうちょう しんじゅく 東京メトロ" },
     { name: "大山千川店",           yomi: "おおやませんかわ",       en: "Oyama",            area: "板橋区",       station: "東武東上線 大山駅",             addr: "板橋区大谷口上町36-2 ジョイビル1階",                 pid: "ChIJ7fWaqkGTGGARQCJ-22dzxkY", kw: "千川 大谷口 おおやぐち いたばし 東上線 senkawa" },
     { name: "落合南長崎/新井薬師前店", yomi: "おちあいみなみながさき", en: "Ochiai",           area: "新宿区",       station: "都営大江戸線 落合南長崎駅",     addr: "新宿区西落合2-10-12 地下1階",                      pid: "ChIJ7UXLULLzGGARfC7Wr-Eh7RI", kw: "あらいやくしまえ 新井薬師前駅 西武新宿線 西落合 にしおちあい 哲学堂 てつがくどう しんじゅく nishiochiai araiyakushimae" },
     { name: "表参道/外苑前店",       yomi: "おもてさんどう",         en: "Omotesando",       area: "港区",         station: "東京メトロ銀座線 外苑前駅",     addr: "港区南青山2-27-22 青山安田ビル7階",                  pid: "ChIJhyLZDmWNGGARsew4kanDmnA", kw: "がいえんまえ 表参道駅 青山一丁目駅 青山 あおやま 南青山 みなと gaienmae aoyama" },
     { name: "亀有店",               yomi: "かめあり",               en: "Kameari",          area: "葛飾区",       station: "JR常磐線 亀有駅",               addr: "葛飾区亀有3-11-14 山岸ビル1階",                      pid: "ChIJmboFHFKPGGARNsYCSQUz9dg", kw: "かつしか" },
+    { name: "錦糸町店",             yomi: "きんしちょう",           en: "Kinshicho",        area: "墨田区",       station: "JR総武線・半蔵門線 錦糸町駅",   addr: "墨田区錦糸1-8-3",                                    pid: "ChIJ67X_YjOJGGARrI85GdaTXNA", kw: "錦糸 すみだ 東京メトロ" },
     { name: "小岩・京成小岩店",      yomi: "こいわ",                 en: "Koiwa",            area: "江戸川区",     station: "京成本線 京成小岩駅",           addr: "江戸川区北小岩2-9-13 井上ビル1階",                   pid: "ChIJI6RaM2OFGGARxNDLkRq7GbQ", kw: "けいせいこいわ 新柴又 北小岩 えどがわ 京成線 keiseikoiwa" },
     { name: "駒込店",               yomi: "こまごめ",               en: "Komagome",         area: "北区",         station: "JR山手線・南北線 駒込駅",       addr: "北区中里2-16-3 トナミビル102",                       pid: "ChIJ5c8ykmiNGGAR91ZMTD1_LyU", kw: "中里 なかざと きたく" },
     { name: "鷺ノ宮店",             yomi: "さぎのみや",             en: "Saginomiya",       area: "中野区",       station: "西武新宿線 鷺ノ宮駅",           addr: "中野区鷺宮3-35-2 鳥羽店舗1階",                       pid: "ChIJLQEwbaTtGGAR6Ax9cz1zHO8", kw: "鷺宮 なかの" },
